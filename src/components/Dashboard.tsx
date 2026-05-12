@@ -1,0 +1,523 @@
+import { motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  TrendingUp,
+  TrendingDown,
+  Wallet,
+  PiggyBank,
+  Target,
+  Receipt,
+  CreditCard,
+  LineChart as LineIcon,
+  Sparkles,
+  Bell,
+  Search,
+  Settings,
+  Plus,
+  Filter,
+  Download,
+  Eye,
+  ChevronRight,
+} from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import logo from "@/assets/santander-logo.png";
+import { useEffect, useState } from "react";
+
+const brl = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const investmentSeries = [
+  { m: "Jan", v: 12000 },
+  { m: "Fev", v: 12450 },
+  { m: "Mar", v: 13100 },
+  { m: "Abr", v: 13800 },
+  { m: "Mai", v: 14600 },
+  { m: "Jun", v: 15200 },
+  { m: "Jul", v: 15700 },
+  { m: "Ago", v: 16200 },
+  { m: "Set", v: 16839.59 },
+];
+
+const cashFlow = [
+  { m: "Mai", entradas: 8200, saidas: 5400 },
+  { m: "Jun", entradas: 9100, saidas: 5800 },
+  { m: "Jul", entradas: 8800, saidas: 6100 },
+  { m: "Ago", entradas: 9600, saidas: 5900 },
+  { m: "Set", entradas: 10250, saidas: 6320 },
+];
+
+const categories = [
+  { name: "Alimentação", value: 1820, color: "oklch(0.65 0.23 28)" },
+  { name: "Moradia", value: 2400, color: "oklch(0.45 0.18 28)" },
+  { name: "Transporte", value: 980, color: "oklch(0.78 0.16 80)" },
+  { name: "Lazer", value: 620, color: "oklch(0.66 0.16 152)" },
+  { name: "Saúde", value: 500, color: "oklch(0.55 0.15 250)" },
+];
+
+const movements = [
+  { desc: "Aplicação CDB Santander", cat: "Investimento", val: 800, type: "in", date: "Hoje, 09:42", inst: "Santander" },
+  { desc: "Mercado Público", cat: "Alimentação", val: -342.8, type: "out", date: "Hoje, 08:10", inst: "Cartão Black" },
+  { desc: "Salário", cat: "Entrada", val: 9800, type: "in", date: "Ontem, 18:00", inst: "TED" },
+  { desc: "Energia Elétrica", cat: "Moradia", val: -284.1, type: "out", date: "Ontem, 14:23", inst: "Débito Auto" },
+  { desc: "Rendimento CDB", cat: "Rendimento", val: 119.4, type: "in", date: "12 Mai, 00:01", inst: "Santander" },
+  { desc: "Uber", cat: "Transporte", val: -42.5, type: "out", date: "11 Mai, 22:18", inst: "Pix" },
+];
+
+const insights = [
+  { icon: TrendingUp, title: "Rendimentos +12%", desc: "Seus rendimentos cresceram 12% este mês comparado a Agosto.", tone: "success" },
+  { icon: PiggyBank, title: "Economia recorde", desc: "Você economizou R$ 1.430 a mais que no mês anterior.", tone: "primary" },
+  { icon: Target, title: "Projeção patrimônio", desc: "No ritmo atual, seu patrimônio dobra em ~5,2 anos.", tone: "primary" },
+  { icon: Receipt, title: "Atenção: Lazer", desc: "Gastos com lazer subiram 28%. Considere ajustar o orçamento.", tone: "warning" },
+];
+
+function useClock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+export default function Dashboard() {
+  const now = useClock();
+  const investimento = 16200;
+  const rendimento = 639.59;
+  const total = investimento + rendimento;
+  const crescimento = ((rendimento / investimento) * 100).toFixed(2);
+
+  return (
+    <div className="min-h-screen bg-background gradient-hero">
+      {/* HEADER */}
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-[1480px] items-center gap-6 px-6 py-3">
+          <div className="flex items-center gap-3">
+            <img src={logo} alt="Santander" className="h-8 w-auto" />
+            <div className="hidden md:block border-l border-border pl-4">
+              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Painel Inteligente</div>
+              <div className="text-sm font-semibold">Gestão Financeira Premium</div>
+            </div>
+          </div>
+
+          <div className="ml-4 hidden flex-1 md:flex">
+            <div className="relative w-full max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                placeholder="Buscar movimentações, investimentos, categorias…"
+                className="w-full rounded-full border border-border bg-secondary/60 py-2 pl-10 pr-4 text-sm outline-none transition-all focus:border-primary/40 focus:bg-background focus:shadow-elegant"
+              />
+            </div>
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            <div className="hidden text-right md:block">
+              <div className="text-xs text-muted-foreground">
+                {now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}
+              </div>
+              <div className="font-mono text-sm font-medium tabular-nums">
+                {now.toLocaleTimeString("pt-BR")}
+              </div>
+            </div>
+            <button className="relative grid h-10 w-10 place-items-center rounded-full border border-border bg-card hover:bg-accent transition-colors">
+              <Bell className="h-4 w-4" />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
+            </button>
+            <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card hover:bg-accent transition-colors">
+              <Settings className="h-4 w-4" />
+            </button>
+            <div className="flex items-center gap-3 rounded-full border border-border bg-card py-1 pl-1 pr-3">
+              <div className="grid h-8 w-8 place-items-center rounded-full gradient-primary text-primary-foreground text-sm font-semibold">
+                AD
+              </div>
+              <div className="hidden sm:block">
+                <div className="text-sm font-semibold leading-tight">Administrador</div>
+                <div className="text-[11px] text-muted-foreground leading-tight">Acesso total</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1480px] px-6 py-8">
+        {/* TITLE */}
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-xs uppercase tracking-[0.2em] text-primary">Visão geral</div>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
+              Bom dia, <span className="text-gradient">Administrador</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Resumo inteligente do seu patrimônio • atualizado em tempo real
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <button className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">
+              <Filter className="h-4 w-4" /> Filtrar
+            </button>
+            <button className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">
+              <Download className="h-4 w-4" /> Exportar
+            </button>
+            <button className="inline-flex items-center gap-2 rounded-full gradient-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-elegant hover:shadow-glow transition-shadow">
+              <Plus className="h-4 w-4" /> Nova movimentação
+            </button>
+          </div>
+        </div>
+
+        {/* HERO GRID */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* FLASHCARD */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-2"
+          >
+            <div className="relative overflow-hidden rounded-3xl gradient-primary p-8 text-primary-foreground shadow-elegant">
+              <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+              <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
+
+              <div className="relative flex items-start justify-between">
+                <div>
+                  <div className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] opacity-90">
+                    <Sparkles className="h-3.5 w-3.5" /> Investimento Atual
+                  </div>
+                  <div className="mt-3 flex items-baseline gap-3">
+                    <div className="text-5xl font-bold tracking-tight md:text-6xl">{brl(total)}</div>
+                  </div>
+                  <div className="mt-2 text-sm opacity-90">Patrimônio Atual Total</div>
+                </div>
+                <button className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition">
+                  <Eye className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="relative mt-8 grid grid-cols-3 gap-4">
+                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+                  <div className="text-[11px] uppercase tracking-wider opacity-80">Investido</div>
+                  <div className="mt-1 text-xl font-semibold">{brl(investimento)}</div>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+                  <div className="text-[11px] uppercase tracking-wider opacity-80">Rendimento</div>
+                  <div className="mt-1 text-xl font-semibold">{brl(rendimento)}</div>
+                </div>
+                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+                  <div className="text-[11px] uppercase tracking-wider opacity-80">Crescimento</div>
+                  <div className="mt-1 flex items-center gap-1 text-xl font-semibold">
+                    <TrendingUp className="h-4 w-4" /> +{crescimento}%
+                  </div>
+                </div>
+              </div>
+
+              <div className="relative mt-6 h-24">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={investmentSeries} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="white" stopOpacity={0.5} />
+                        <stop offset="100%" stopColor="white" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <Area type="monotone" dataKey="v" stroke="white" strokeWidth={2} fill="url(#g1)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </motion.div>
+
+          {/* IA INSIGHTS */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="rounded-3xl border border-border bg-card p-6 shadow-card"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="grid h-9 w-9 place-items-center rounded-xl gradient-primary text-primary-foreground">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold">IA Financeira</div>
+                  <div className="text-[11px] text-muted-foreground">Insights automatizados</div>
+                </div>
+              </div>
+              <span className="rounded-full bg-success/10 px-2 py-0.5 text-[10px] font-medium text-success">Ao vivo</span>
+            </div>
+            <div className="mt-5 space-y-3">
+              {insights.map((i) => (
+                <div
+                  key={i.title}
+                  className="group flex gap-3 rounded-2xl border border-border/60 bg-secondary/40 p-3 transition hover:border-primary/30 hover:bg-accent"
+                >
+                  <div
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                      i.tone === "success"
+                        ? "bg-success/15 text-success"
+                        : i.tone === "warning"
+                        ? "bg-warning/20 text-warning-foreground"
+                        : "bg-primary/10 text-primary"
+                    }`}
+                  >
+                    <i.icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold">{i.title}</div>
+                    <div className="text-xs text-muted-foreground line-clamp-2">{i.desc}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+
+        {/* SECONDARY CARDS */}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: "Entradas do mês", value: 10250, delta: 8.2, icon: ArrowUpRight, up: true },
+            { label: "Saídas do mês", value: 6320, delta: -4.6, icon: TrendingDown, up: false },
+            { label: "Saldo disponível", value: 18432.4, delta: 12.1, icon: Wallet, up: true },
+            { label: "Reserva financeira", value: 24000, delta: 3.4, icon: PiggyBank, up: true },
+          ].map((c, idx) => (
+            <motion.div
+              key={c.label}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.05 * idx }}
+              className="group rounded-2xl border border-border bg-card p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elegant"
+            >
+              <div className="flex items-center justify-between">
+                <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                  {c.label}
+                </div>
+                <div className="grid h-8 w-8 place-items-center rounded-lg bg-secondary text-foreground/70 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                  <c.icon className="h-4 w-4" />
+                </div>
+              </div>
+              <div className="mt-3 text-2xl font-bold tracking-tight">{brl(c.value)}</div>
+              <div
+                className={`mt-1 inline-flex items-center gap-1 text-xs font-medium ${
+                  c.up ? "text-success" : "text-primary"
+                }`}
+              >
+                {c.up ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                {c.delta > 0 ? "+" : ""}
+                {c.delta}% vs mês anterior
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* CHARTS */}
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Patrimônio</div>
+                <h3 className="text-lg font-semibold">Evolução Patrimonial</h3>
+              </div>
+              <div className="flex gap-1 rounded-full bg-secondary p-1 text-xs">
+                {["1M", "3M", "6M", "1A", "Tudo"].map((p, i) => (
+                  <button
+                    key={p}
+                    className={`rounded-full px-3 py-1 transition ${
+                      i === 3 ? "bg-card shadow-soft font-semibold" : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 h-72">
+              <ResponsiveContainer>
+                <AreaChart data={investmentSeries}>
+                  <defs>
+                    <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="oklch(0.65 0.23 28)" stopOpacity={0.4} />
+                      <stop offset="100%" stopColor="oklch(0.65 0.23 28)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 286)" vertical={false} />
+                  <XAxis dataKey="m" tickLine={false} axisLine={false} tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }}
+                    tickFormatter={(v) => `R$ ${(v / 1000).toFixed(0)}k`}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      borderRadius: 12,
+                      border: "1px solid oklch(0.92 0.005 286)",
+                      boxShadow: "0 10px 30px -10px oklch(0.55 0.24 27.5 / 0.15)",
+                    }}
+                    formatter={(v: any) => brl(Number(v))}
+                  />
+                  <Area type="monotone" dataKey="v" stroke="oklch(0.592 0.235 27.5)" strokeWidth={2.5} fill="url(#gp)" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="text-xs uppercase tracking-wider text-muted-foreground">Distribuição</div>
+            <h3 className="text-lg font-semibold">Gastos por Categoria</h3>
+            <div className="mt-2 h-52">
+              <ResponsiveContainer>
+                <PieChart>
+                  <Pie data={categories} dataKey="value" innerRadius={55} outerRadius={85} paddingAngle={3} stroke="none">
+                    {categories.map((c) => (
+                      <Cell key={c.name} fill={c.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip formatter={(v: any) => brl(Number(v))} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="mt-2 space-y-2">
+              {categories.map((c) => (
+                <div key={c.name} className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full" style={{ background: c.color }} />
+                    <span className="text-foreground/80">{c.name}</span>
+                  </div>
+                  <span className="font-medium tabular-nums">{brl(c.value)}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Fluxo</div>
+                <h3 className="text-lg font-semibold">Receitas vs Despesas</h3>
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success"/>Entradas</span>
+                <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-primary"/>Saídas</span>
+              </div>
+            </div>
+            <div className="mt-4 h-64">
+              <ResponsiveContainer>
+                <BarChart data={cashFlow} barCategoryGap={28}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 286)" vertical={false}/>
+                  <XAxis dataKey="m" tickLine={false} axisLine={false} tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }}/>
+                  <YAxis tickLine={false} axisLine={false} tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }} tickFormatter={(v)=>`R$ ${(v/1000).toFixed(0)}k`}/>
+                  <Tooltip formatter={(v: any) => brl(Number(v))} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }}/>
+                  <Bar dataKey="entradas" fill="oklch(0.66 0.16 152)" radius={[8,8,0,0]} />
+                  <Bar dataKey="saidas" fill="oklch(0.592 0.235 27.5)" radius={[8,8,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Goals */}
+          <div className="rounded-3xl border border-border bg-card p-6 shadow-card">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-xs uppercase tracking-wider text-muted-foreground">Metas</div>
+                <h3 className="text-lg font-semibold">Objetivos financeiros</h3>
+              </div>
+              <Target className="h-5 w-5 text-primary"/>
+            </div>
+            <div className="mt-4 space-y-5">
+              {[
+                { name: "Reserva de emergência", cur: 24000, goal: 30000 },
+                { name: "Viagem Europa", cur: 6800, goal: 18000 },
+                { name: "Investimentos 2026", cur: 16839, goal: 50000 },
+              ].map((g)=>{
+                const pct = Math.round((g.cur/g.goal)*100);
+                return (
+                  <div key={g.name}>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">{g.name}</span>
+                      <span className="text-muted-foreground tabular-nums">{pct}%</span>
+                    </div>
+                    <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-secondary">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${pct}%` }}
+                        transition={{ duration: 1, ease: "easeOut" }}
+                        className="h-full rounded-full gradient-primary"
+                      />
+                    </div>
+                    <div className="mt-1 flex justify-between text-[11px] text-muted-foreground tabular-nums">
+                      <span>{brl(g.cur)}</span>
+                      <span>{brl(g.goal)}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* MOVEMENTS TABLE */}
+        <div className="mt-6 rounded-3xl border border-border bg-card shadow-card overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-6">
+            <div>
+              <div className="text-xs uppercase tracking-wider text-muted-foreground">Movimentações</div>
+              <h3 className="text-lg font-semibold">Últimas transações</h3>
+            </div>
+            <div className="flex gap-2">
+              {["Tudo","Entradas","Saídas","Investimentos","Rendimentos"].map((t,i)=>(
+                <button key={t} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${i===0?"bg-primary text-primary-foreground":"bg-secondary text-muted-foreground hover:text-foreground"}`}>{t}</button>
+              ))}
+            </div>
+          </div>
+          <div className="divide-y divide-border">
+            {movements.map((m) => (
+              <div key={m.desc} className="grid grid-cols-12 items-center gap-4 px-6 py-4 hover:bg-accent/40 transition-colors">
+                <div className="col-span-6 flex items-center gap-3 md:col-span-5">
+                  <div className={`grid h-10 w-10 place-items-center rounded-xl ${m.type==="in" ? "bg-success/10 text-success" : "bg-primary/10 text-primary"}`}>
+                    {m.type==="in" ? <ArrowUpRight className="h-4 w-4"/> : <CreditCard className="h-4 w-4"/>}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold">{m.desc}</div>
+                    <div className="text-xs text-muted-foreground">{m.inst}</div>
+                  </div>
+                </div>
+                <div className="hidden col-span-2 text-xs text-muted-foreground md:block">
+                  <span className="rounded-full bg-secondary px-2 py-1">{m.cat}</span>
+                </div>
+                <div className="hidden col-span-2 text-xs text-muted-foreground md:block">{m.date}</div>
+                <div className={`col-span-5 text-right text-sm font-semibold tabular-nums md:col-span-2 ${m.val>0?"text-success":"text-foreground"}`}>
+                  {m.val>0?"+":""}{brl(m.val)}
+                </div>
+                <div className="col-span-1 flex justify-end">
+                  <ChevronRight className="h-4 w-4 text-muted-foreground"/>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <div>© {new Date().getFullYear()} Santander • Painel Financeiro Inteligente</div>
+          <div className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-success animate-pulse"/>
+            Sessão segura • criptografia ativa
+          </div>
+        </footer>
+      </main>
+    </div>
+  );
+}
