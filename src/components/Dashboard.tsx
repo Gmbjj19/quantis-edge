@@ -366,7 +366,7 @@ export default function Dashboard() {
                       border: "1px solid oklch(0.92 0.005 286)",
                       boxShadow: "0 10px 30px -10px oklch(0.55 0.24 27.5 / 0.15)",
                     }}
-                    formatter={(v: number) => brl(v)}
+                    formatter={(v: any) => brl(Number(v))}
                   />
                   <Area type="monotone" dataKey="v" stroke="oklch(0.592 0.235 27.5)" strokeWidth={2.5} fill="url(#gp)" />
                 </AreaChart>
@@ -385,7 +385,7 @@ export default function Dashboard() {
                       <Cell key={c.name} fill={c.color} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(v: number) => brl(v)} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }} />
+                  <Tooltip formatter={(v: any) => brl(Number(v))} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -421,7 +421,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="oklch(0.92 0.005 286)" vertical={false}/>
                   <XAxis dataKey="m" tickLine={false} axisLine={false} tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }}/>
                   <YAxis tickLine={false} axisLine={false} tick={{ fill: "oklch(0.5 0.01 286)", fontSize: 12 }} tickFormatter={(v)=>`R$ ${(v/1000).toFixed(0)}k`}/>
-                  <Tooltip formatter={(v:number)=>brl(v)} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }}/>
+                  <Tooltip formatter={(v: any) => brl(Number(v))} contentStyle={{ borderRadius: 12, border: "1px solid oklch(0.92 0.005 286)" }}/>
                   <Bar dataKey="entradas" fill="oklch(0.66 0.16 152)" radius={[8,8,0,0]} />
                   <Bar dataKey="saidas" fill="oklch(0.592 0.235 27.5)" radius={[8,8,0,0]} />
                 </BarChart>
