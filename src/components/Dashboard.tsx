@@ -18,7 +18,24 @@ import {
   Download,
   Eye,
   ChevronRight,
+  Pencil,
+  Brain,
+  RefreshCw,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import {
   Area,
   AreaChart,
@@ -94,12 +111,80 @@ function useClock() {
   return now;
 }
 
+const LS_KEY = "santander-flashcard-v1";
+
+// Modo IA: CDI ~1.05% a.m. acumulado em 4 meses + leve variação inteligente
+function recalcAI(base: number) {
+  const taxaMensal = 0.0105;
+  const meses = 4;
+  const projetado = base * (Math.pow(1 + taxaMensal, meses) - 1);
+  const variacao = 1 + Math.sin(Date.now() / 86_400_000) * 0.015;
+  return Math.round(projetado * variacao * 100) / 100;
+}
+
 export default function Dashboard() {
   const now = useClock();
-  const investimento = 16200;
-  const rendimento = 639.59;
+
+  // Saldo R$ 18.236 = 17.500 investido + 736 rendimento
+  const [investimento, setInvestimento] = useState<number>(17500);
+  const [rendimento, setRendimento] = useState<number>(736);
+  const [aiMode, setAiMode] = useState<boolean>(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [draftInv, setDraftInv] = useState<string>("17500");
+  const [draftRend, setDraftRend] = useState<string>("736");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (typeof p.investimento === "number") setInvestimento(p.investimento);
+        if (typeof p.rendimento === "number") setRendimento(p.rendimento);
+        if (typeof p.aiMode === "boolean") setAiMode(p.aiMode);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(LS_KEY, JSON.stringify({ investimento, rendimento, aiMode }));
+  }, [investimento, rendimento, aiMode]);
+
+  useEffect(() => {
+    if (aiMode) setRendimento(recalcAI(investimento));
+  }, [aiMode, investimento]);
+
   const total = investimento + rendimento;
-  const crescimento = ((rendimento / investimento) * 100).toFixed(2);
+  const crescimento = investimento > 0 ? ((rendimento / investimento) * 100).toFixed(2) : "0.00";
+
+  const openEdit = () => {
+    setDraftInv(String(investimento));
+    setDraftRend(String(rendimento));
+    setEditOpen(true);
+  };
+
+  const saveEdit = () => {
+    const inv = Number(String(draftInv).replace(",", "."));
+    const rend = Number(String(draftRend).replace(",", "."));
+    if (isNaN(inv) || inv < 0) return toast.error("Valor investido inválido");
+    if (isNaN(rend) || rend < 0) return toast.error("Rendimento inválido");
+    const finalRend = aiMode ? recalcAI(inv) : rend;
+    setInvestimento(inv);
+    setRendimento(finalRend);
+    setEditOpen(false);
+    toast.success("Saldo atualizado", { description: `Novo patrimônio: ${brl(inv + finalRend)}` });
+  };
+
+  const toggleAI = (v: boolean) => {
+    setAiMode(v);
+    if (v) {
+      const novo = recalcAI(investimento);
+      setRendimento(novo);
+      setDraftRend(String(novo));
+      toast.success("Modo IA ativado", { description: "Rendimentos recalculados via CDI projetado." });
+    } else {
+      toast("Modo manual ativado", { description: "Edite os valores livremente." });
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background gradient-hero">
@@ -191,19 +276,62 @@ export default function Dashboard() {
               <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
               <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
 
-              <div className="relative flex items-start justify-between">
+              <div className="relative flex items-start justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] opacity-90">
-                    <Sparkles className="h-3.5 w-3.5" /> Investimento Atual
+                    <Sparkles className="h-3.5 w-3.5" /> Saldo • Investimento Atual
+                    {aiMode && (
+                      <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal">
+                        <Brain className="h-3 w-3" /> IA
+                      </span>
+                    )}
                   </div>
-                  <div className="mt-3 flex items-baseline gap-3">
+                  <motion.div
+                    key={total}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="mt-3 flex items-baseline gap-3"
+                  >
                     <div className="text-5xl font-bold tracking-tight md:text-6xl">{brl(total)}</div>
-                  </div>
+                  </motion.div>
                   <div className="mt-2 text-sm opacity-90">Patrimônio Atual Total</div>
                 </div>
-                <button className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition">
-                  <Eye className="h-4 w-4" />
-                </button>
+                <div className="flex flex-col items-end gap-2">
+                  <div className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
+                    <Brain className="h-3.5 w-3.5" />
+                    <span className="text-[11px] font-medium">Modo IA</span>
+                    <Switch
+                      checked={aiMode}
+                      onCheckedChange={toggleAI}
+                      className="data-[state=checked]:bg-white data-[state=unchecked]:bg-white/30"
+                    />
+                  </div>
+                  <div className="flex gap-1.5">
+                    {aiMode && (
+                      <button
+                        onClick={() => {
+                          setRendimento(recalcAI(investimento));
+                          toast.success("Rendimentos recalculados pela IA");
+                        }}
+                        title="Recalcular IA"
+                        className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition"
+                      >
+                        <RefreshCw className="h-4 w-4" />
+                      </button>
+                    )}
+                    <button
+                      onClick={openEdit}
+                      title="Editar valores"
+                      className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button title="Ver detalhes" className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition">
+                      <Eye className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div className="relative mt-8 grid grid-cols-3 gap-4">
@@ -237,7 +365,66 @@ export default function Dashboard() {
                 </ResponsiveContainer>
               </div>
             </div>
+
+            {/* EDIT DIALOG */}
+            <Dialog open={editOpen} onOpenChange={setEditOpen}>
+              <DialogContent className="sm:max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-2">
+                    <Pencil className="h-4 w-4 text-primary" /> Editar Saldo & Investimento
+                  </DialogTitle>
+                  <DialogDescription>
+                    Atualize manualmente ou ative o modo IA para cálculo automático.
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="space-y-4 py-2">
+                  <div className="flex items-center justify-between rounded-xl border border-border bg-secondary/40 p-3">
+                    <div className="flex items-center gap-2">
+                      <Brain className="h-4 w-4 text-primary" />
+                      <div>
+                        <div className="text-sm font-semibold">Inteligência Artificial</div>
+                        <div className="text-xs text-muted-foreground">Rendimento calculado automaticamente</div>
+                      </div>
+                    </div>
+                    <Switch checked={aiMode} onCheckedChange={toggleAI} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="inv">Valor investido (R$)</Label>
+                    <Input id="inv" type="number" step="0.01" value={draftInv} onChange={(e) => setDraftInv(e.target.value)} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="rend" className={aiMode ? "text-muted-foreground" : ""}>
+                      Rendimento (R$){aiMode && <span className="text-[11px]"> — gerenciado pela IA</span>}
+                    </Label>
+                    <Input
+                      id="rend"
+                      type="number"
+                      step="0.01"
+                      value={aiMode ? recalcAI(Number(draftInv) || 0).toFixed(2) : draftRend}
+                      onChange={(e) => setDraftRend(e.target.value)}
+                      disabled={aiMode}
+                    />
+                  </div>
+
+                  <div className="rounded-xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 p-3">
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Novo saldo total</div>
+                    <div className="mt-1 text-2xl font-bold text-primary">
+                      {brl((Number(draftInv) || 0) + (aiMode ? recalcAI(Number(draftInv) || 0) : Number(draftRend) || 0))}
+                    </div>
+                  </div>
+                </div>
+
+                <DialogFooter>
+                  <Button variant="outline" onClick={() => setEditOpen(false)}>Cancelar</Button>
+                  <Button onClick={saveEdit} className="gradient-primary text-primary-foreground">Salvar alterações</Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </motion.div>
+
 
           {/* IA INSIGHTS */}
           <motion.div
