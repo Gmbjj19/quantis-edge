@@ -208,11 +208,8 @@ export default function Dashboard() {
         <div className="mx-auto flex max-w-[1480px] items-center gap-6 px-6 py-3">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Santander" className="h-8 w-auto" />
-            <div className="hidden md:block border-l border-border pl-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Painel Inteligente</div>
-              <div className="text-sm font-semibold">Gestão Financeira Premium</div>
-            </div>
           </div>
+
 
           <div className="ml-4 hidden flex-1 md:flex">
             <div className="relative w-full max-w-md">
