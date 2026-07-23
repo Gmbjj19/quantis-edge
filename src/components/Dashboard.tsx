@@ -125,6 +125,22 @@ function recalcAI(base: number) {
 export default function Dashboard() {
   const now = useClock();
 
+  // Nome do cliente autenticado (fallback quando não há sessão).
+  const userName =
+    (typeof window !== "undefined" && window.localStorage.getItem("user.name")) ||
+    "Gil Márcio";
+
+  const initials = userName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() ?? "")
+    .join("");
+  const hour = now.getHours();
+  const greeting =
+    hour >= 5 && hour < 12 ? "Bom dia" : hour >= 12 && hour < 18 ? "Boa tarde" : "Boa noite";
+
+
   const [patrimonio, setPatrimonio] = useState<number>(22907.71);
   const [investimento, setInvestimento] = useState<number>(2700);
   const [rendimento, setRendimento] = useState<number>(1042.9);
@@ -208,14 +224,11 @@ export default function Dashboard() {
         <div className="mx-auto flex max-w-[1480px] items-center gap-6 px-6 py-3">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Santander" className="h-8 w-auto" />
-            <div className="hidden md:block border-l border-border pl-4">
-              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground">Painel Inteligente</div>
-              <div className="text-sm font-semibold">Gestão Financeira Premium</div>
-            </div>
           </div>
 
+
           <div className="ml-4 hidden flex-1 md:flex">
-            <div className="relative w-full max-w-md">
+            <div className="relative w-full max-w-2xl">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 placeholder="Buscar movimentações, investimentos, categorias…"
@@ -242,12 +255,13 @@ export default function Dashboard() {
             </button>
             <div className="flex items-center gap-3 rounded-full border border-border bg-card py-1 pl-1 pr-3">
               <div className="grid h-8 w-8 place-items-center rounded-full gradient-primary text-primary-foreground text-sm font-semibold">
-                AD
+                {initials || "U"}
               </div>
-              <div className="hidden sm:block">
-                <div className="text-sm font-semibold leading-tight">Administrador</div>
-                <div className="text-[11px] text-muted-foreground leading-tight">Acesso total</div>
+              <div className="hidden sm:block max-w-[160px]">
+                <div className="truncate text-sm font-semibold leading-tight">{userName}</div>
+                <div className="text-[11px] text-muted-foreground leading-tight">Cliente</div>
               </div>
+
             </div>
           </div>
         </div>
@@ -259,11 +273,14 @@ export default function Dashboard() {
           <div>
             <div className="text-xs uppercase tracking-[0.2em] text-primary">Visão geral</div>
             <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
-              Bom dia, <span className="text-gradient">Administrador</span>
+              <span className="block max-w-[80vw] truncate md:inline md:max-w-none">
+                {greeting}, <span className="text-gradient">{userName}</span>
+              </span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Resumo inteligente do seu patrimônio • atualizado em tempo real
+              Resumo do seu patrimônio • atualizado em tempo real
             </p>
+
           </div>
           <div className="flex gap-2">
             <button className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">
