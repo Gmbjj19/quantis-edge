@@ -351,17 +351,17 @@ export default function Dashboard() {
 
               <div className="relative mt-8 grid grid-cols-3 gap-4">
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
-                  <div className="text-[11px] uppercase tracking-wider opacity-80">Investido</div>
+                  <div className="text-[11px] uppercase tracking-wider opacity-80">Total Investido Hoje</div>
                   <div className="mt-1 text-xl font-semibold">{brl(investimento)}</div>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Rendimento</div>
-                  <div className="mt-1 text-xl font-semibold">{brl(rendimento)}</div>
+                  <div className="mt-1 text-xl font-semibold">+{brl(rendimento)}</div>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Crescimento</div>
                   <div className="mt-1 flex items-center gap-1 text-xl font-semibold">
-                    <TrendingUp className="h-4 w-4" /> +{crescimento}%
+                    <TrendingUp className="h-4 w-4" /> +{crescimento.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                   </div>
                 </div>
               </div>
