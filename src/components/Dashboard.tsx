@@ -129,7 +129,7 @@ export default function Dashboard() {
   const userName =
     (typeof window !== "undefined" && window.localStorage.getItem("user.name")) ||
     "Gil Márcio";
-  const firstName = userName.split(" ")[0] ?? userName;
+
   const initials = userName
     .split(" ")
     .filter(Boolean)
