@@ -406,7 +406,12 @@ export default function Dashboard() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="inv">Valor investido (R$)</Label>
+                    <Label htmlFor="pat">Patrimônio atual (R$)</Label>
+                    <Input id="pat" type="number" step="0.01" value={draftPat} onChange={(e) => setDraftPat(e.target.value)} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="inv">Total investido hoje (R$)</Label>
                     <Input id="inv" type="number" step="0.01" value={draftInv} onChange={(e) => setDraftInv(e.target.value)} />
                   </div>
 
@@ -424,10 +429,15 @@ export default function Dashboard() {
                     />
                   </div>
 
+                  <div className="space-y-2">
+                    <Label htmlFor="cresc">Crescimento (%)</Label>
+                    <Input id="cresc" type="number" step="0.01" value={draftCresc} onChange={(e) => setDraftCresc(e.target.value)} />
+                  </div>
+
                   <div className="rounded-xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 p-3">
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Novo saldo total</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Novo patrimônio</div>
                     <div className="mt-1 text-2xl font-bold text-primary">
-                      {brl((Number(draftInv) || 0) + (aiMode ? recalcAI(Number(draftInv) || 0) : Number(draftRend) || 0))}
+                      {brl(Number(String(draftPat).replace(",", ".")) || 0)}
                     </div>
                   </div>
                 </div>
