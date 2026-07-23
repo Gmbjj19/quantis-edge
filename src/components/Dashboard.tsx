@@ -354,7 +354,7 @@ export default function Dashboard() {
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </motion.div>
 
             {/* EDIT DIALOG */}
             <Dialog open={editOpen} onOpenChange={setEditOpen}>
