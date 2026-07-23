@@ -125,6 +125,22 @@ function recalcAI(base: number) {
 export default function Dashboard() {
   const now = useClock();
 
+  // Nome do cliente autenticado (fallback quando não há sessão).
+  const userName =
+    (typeof window !== "undefined" && window.localStorage.getItem("user.name")) ||
+    "Gil Márcio";
+  const firstName = userName.split(" ")[0] ?? userName;
+  const initials = userName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((n) => n[0]?.toUpperCase() ?? "")
+    .join("");
+  const hour = now.getHours();
+  const greeting =
+    hour >= 5 && hour < 12 ? "Bom dia" : hour >= 12 && hour < 18 ? "Boa tarde" : "Boa noite";
+
+
   const [patrimonio, setPatrimonio] = useState<number>(22907.71);
   const [investimento, setInvestimento] = useState<number>(2700);
   const [rendimento, setRendimento] = useState<number>(1042.9);
