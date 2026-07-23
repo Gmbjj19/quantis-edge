@@ -111,7 +111,7 @@ function useClock() {
   return now;
 }
 
-const LS_KEY = "santander-flashcard-v1";
+const LS_KEY = "santander-flashcard-v2";
 
 // Modo IA: CDI ~1.05% a.m. acumulado em 4 meses + leve variação inteligente
 function recalcAI(base: number) {
@@ -125,53 +125,68 @@ function recalcAI(base: number) {
 export default function Dashboard() {
   const now = useClock();
 
-  // Saldo R$ 18.236 = 17.500 investido + 736 rendimento
-  const [investimento, setInvestimento] = useState<number>(17500);
-  const [rendimento, setRendimento] = useState<number>(736);
+  const [patrimonio, setPatrimonio] = useState<number>(22907.71);
+  const [investimento, setInvestimento] = useState<number>(2700);
+  const [rendimento, setRendimento] = useState<number>(1042.9);
+  const [crescimento, setCrescimento] = useState<number>(6.02);
   const [aiMode, setAiMode] = useState<boolean>(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [draftInv, setDraftInv] = useState<string>("17500");
-  const [draftRend, setDraftRend] = useState<string>("736");
+  const [draftPat, setDraftPat] = useState<string>("22907.71");
+  const [draftInv, setDraftInv] = useState<string>("2700");
+  const [draftRend, setDraftRend] = useState<string>("1042.90");
+  const [draftCresc, setDraftCresc] = useState<string>("6.02");
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(LS_KEY);
       if (raw) {
         const p = JSON.parse(raw);
+        if (typeof p.patrimonio === "number") setPatrimonio(p.patrimonio);
         if (typeof p.investimento === "number") setInvestimento(p.investimento);
         if (typeof p.rendimento === "number") setRendimento(p.rendimento);
+        if (typeof p.crescimento === "number") setCrescimento(p.crescimento);
         if (typeof p.aiMode === "boolean") setAiMode(p.aiMode);
       }
     } catch {}
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(LS_KEY, JSON.stringify({ investimento, rendimento, aiMode }));
-  }, [investimento, rendimento, aiMode]);
+    localStorage.setItem(
+      LS_KEY,
+      JSON.stringify({ patrimonio, investimento, rendimento, crescimento, aiMode })
+    );
+  }, [patrimonio, investimento, rendimento, crescimento, aiMode]);
 
   useEffect(() => {
     if (aiMode) setRendimento(recalcAI(investimento));
   }, [aiMode, investimento]);
 
-  const total = investimento + rendimento;
-  const crescimento = investimento > 0 ? ((rendimento / investimento) * 100).toFixed(2) : "0.00";
+  const total = patrimonio;
 
   const openEdit = () => {
+    setDraftPat(String(patrimonio));
     setDraftInv(String(investimento));
     setDraftRend(String(rendimento));
+    setDraftCresc(String(crescimento));
     setEditOpen(true);
   };
 
   const saveEdit = () => {
+    const pat = Number(String(draftPat).replace(",", "."));
     const inv = Number(String(draftInv).replace(",", "."));
     const rend = Number(String(draftRend).replace(",", "."));
+    const cresc = Number(String(draftCresc).replace(",", "."));
+    if (isNaN(pat) || pat < 0) return toast.error("Patrimônio inválido");
     if (isNaN(inv) || inv < 0) return toast.error("Valor investido inválido");
     if (isNaN(rend) || rend < 0) return toast.error("Rendimento inválido");
+    if (isNaN(cresc)) return toast.error("Crescimento inválido");
     const finalRend = aiMode ? recalcAI(inv) : rend;
+    setPatrimonio(pat);
     setInvestimento(inv);
     setRendimento(finalRend);
+    setCrescimento(cresc);
     setEditOpen(false);
-    toast.success("Saldo atualizado", { description: `Novo patrimônio: ${brl(inv + finalRend)}` });
+    toast.success("Saldo atualizado", { description: `Novo patrimônio: ${brl(pat)}` });
   };
 
   const toggleAI = (v: boolean) => {
@@ -336,17 +351,17 @@ export default function Dashboard() {
 
               <div className="relative mt-8 grid grid-cols-3 gap-4">
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
-                  <div className="text-[11px] uppercase tracking-wider opacity-80">Investido</div>
+                  <div className="text-[11px] uppercase tracking-wider opacity-80">Total Investido Hoje</div>
                   <div className="mt-1 text-xl font-semibold">{brl(investimento)}</div>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Rendimento</div>
-                  <div className="mt-1 text-xl font-semibold">{brl(rendimento)}</div>
+                  <div className="mt-1 text-xl font-semibold">+{brl(rendimento)}</div>
                 </div>
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Crescimento</div>
                   <div className="mt-1 flex items-center gap-1 text-xl font-semibold">
-                    <TrendingUp className="h-4 w-4" /> +{crescimento}%
+                    <TrendingUp className="h-4 w-4" /> +{crescimento.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                   </div>
                 </div>
               </div>
@@ -391,7 +406,12 @@ export default function Dashboard() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="inv">Valor investido (R$)</Label>
+                    <Label htmlFor="pat">Patrimônio atual (R$)</Label>
+                    <Input id="pat" type="number" step="0.01" value={draftPat} onChange={(e) => setDraftPat(e.target.value)} />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="inv">Total investido hoje (R$)</Label>
                     <Input id="inv" type="number" step="0.01" value={draftInv} onChange={(e) => setDraftInv(e.target.value)} />
                   </div>
 
@@ -409,10 +429,15 @@ export default function Dashboard() {
                     />
                   </div>
 
+                  <div className="space-y-2">
+                    <Label htmlFor="cresc">Crescimento (%)</Label>
+                    <Input id="cresc" type="number" step="0.01" value={draftCresc} onChange={(e) => setDraftCresc(e.target.value)} />
+                  </div>
+
                   <div className="rounded-xl bg-gradient-to-br from-primary/10 to-transparent border border-primary/20 p-3">
-                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Novo saldo total</div>
+                    <div className="text-[11px] uppercase tracking-wider text-muted-foreground">Novo patrimônio</div>
                     <div className="mt-1 text-2xl font-bold text-primary">
-                      {brl((Number(draftInv) || 0) + (aiMode ? recalcAI(Number(draftInv) || 0) : Number(draftRend) || 0))}
+                      {brl(Number(String(draftPat).replace(",", ".")) || 0)}
                     </div>
                   </div>
                 </div>
@@ -473,12 +498,11 @@ export default function Dashboard() {
         </div>
 
         {/* SECONDARY CARDS */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: "Entradas do mês", value: 10250, delta: 8.2, icon: ArrowUpRight, up: true },
-            { label: "Saídas do mês", value: 6320, delta: -4.6, icon: TrendingDown, up: false },
-            { label: "Saldo disponível", value: 18432.4, delta: 12.1, icon: Wallet, up: true },
-            { label: "Reserva financeira", value: 24000, delta: 3.4, icon: PiggyBank, up: true },
+            { label: "Entradas do mês", value: 2700, delta: 8.2, icon: ArrowUpRight, up: true },
+            { label: "Saídas do mês", value: 230, delta: -4.6, icon: TrendingDown, up: false },
+            { label: "Saldo disponível", value: 22907.71, delta: 6.02, icon: Wallet, up: true },
           ].map((c, idx) => (
             <motion.div
               key={c.label}
