@@ -255,12 +255,13 @@ export default function Dashboard() {
             </button>
             <div className="flex items-center gap-3 rounded-full border border-border bg-card py-1 pl-1 pr-3">
               <div className="grid h-8 w-8 place-items-center rounded-full gradient-primary text-primary-foreground text-sm font-semibold">
-                AD
+                {initials || "U"}
               </div>
-              <div className="hidden sm:block">
-                <div className="text-sm font-semibold leading-tight">Administrador</div>
-                <div className="text-[11px] text-muted-foreground leading-tight">Acesso total</div>
+              <div className="hidden sm:block max-w-[160px]">
+                <div className="truncate text-sm font-semibold leading-tight">{userName}</div>
+                <div className="text-[11px] text-muted-foreground leading-tight">Cliente</div>
               </div>
+
             </div>
           </div>
         </div>
