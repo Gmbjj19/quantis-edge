@@ -111,7 +111,7 @@ function useClock() {
   return now;
 }
 
-const LS_KEY = "santander-flashcard-v1";
+const LS_KEY = "santander-flashcard-v2";
 
 // Modo IA: CDI ~1.05% a.m. acumulado em 4 meses + leve variação inteligente
 function recalcAI(base: number) {
@@ -125,53 +125,68 @@ function recalcAI(base: number) {
 export default function Dashboard() {
   const now = useClock();
 
-  // Saldo R$ 18.236 = 17.500 investido + 736 rendimento
-  const [investimento, setInvestimento] = useState<number>(17500);
-  const [rendimento, setRendimento] = useState<number>(736);
+  const [patrimonio, setPatrimonio] = useState<number>(22907.71);
+  const [investimento, setInvestimento] = useState<number>(2700);
+  const [rendimento, setRendimento] = useState<number>(1042.9);
+  const [crescimento, setCrescimento] = useState<number>(6.02);
   const [aiMode, setAiMode] = useState<boolean>(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [draftInv, setDraftInv] = useState<string>("17500");
-  const [draftRend, setDraftRend] = useState<string>("736");
+  const [draftPat, setDraftPat] = useState<string>("22907.71");
+  const [draftInv, setDraftInv] = useState<string>("2700");
+  const [draftRend, setDraftRend] = useState<string>("1042.90");
+  const [draftCresc, setDraftCresc] = useState<string>("6.02");
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(LS_KEY);
       if (raw) {
         const p = JSON.parse(raw);
+        if (typeof p.patrimonio === "number") setPatrimonio(p.patrimonio);
         if (typeof p.investimento === "number") setInvestimento(p.investimento);
         if (typeof p.rendimento === "number") setRendimento(p.rendimento);
+        if (typeof p.crescimento === "number") setCrescimento(p.crescimento);
         if (typeof p.aiMode === "boolean") setAiMode(p.aiMode);
       }
     } catch {}
   }, []);
 
   useEffect(() => {
-    localStorage.setItem(LS_KEY, JSON.stringify({ investimento, rendimento, aiMode }));
-  }, [investimento, rendimento, aiMode]);
+    localStorage.setItem(
+      LS_KEY,
+      JSON.stringify({ patrimonio, investimento, rendimento, crescimento, aiMode })
+    );
+  }, [patrimonio, investimento, rendimento, crescimento, aiMode]);
 
   useEffect(() => {
     if (aiMode) setRendimento(recalcAI(investimento));
   }, [aiMode, investimento]);
 
-  const total = investimento + rendimento;
-  const crescimento = investimento > 0 ? ((rendimento / investimento) * 100).toFixed(2) : "0.00";
+  const total = patrimonio;
 
   const openEdit = () => {
+    setDraftPat(String(patrimonio));
     setDraftInv(String(investimento));
     setDraftRend(String(rendimento));
+    setDraftCresc(String(crescimento));
     setEditOpen(true);
   };
 
   const saveEdit = () => {
+    const pat = Number(String(draftPat).replace(",", "."));
     const inv = Number(String(draftInv).replace(",", "."));
     const rend = Number(String(draftRend).replace(",", "."));
+    const cresc = Number(String(draftCresc).replace(",", "."));
+    if (isNaN(pat) || pat < 0) return toast.error("Patrimônio inválido");
     if (isNaN(inv) || inv < 0) return toast.error("Valor investido inválido");
     if (isNaN(rend) || rend < 0) return toast.error("Rendimento inválido");
+    if (isNaN(cresc)) return toast.error("Crescimento inválido");
     const finalRend = aiMode ? recalcAI(inv) : rend;
+    setPatrimonio(pat);
     setInvestimento(inv);
     setRendimento(finalRend);
+    setCrescimento(cresc);
     setEditOpen(false);
-    toast.success("Saldo atualizado", { description: `Novo patrimônio: ${brl(inv + finalRend)}` });
+    toast.success("Saldo atualizado", { description: `Novo patrimônio: ${brl(pat)}` });
   };
 
   const toggleAI = (v: boolean) => {
