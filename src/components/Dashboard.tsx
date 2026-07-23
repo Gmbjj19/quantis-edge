@@ -287,7 +287,22 @@ export default function Dashboard() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-2"
           >
-            <div className="relative overflow-hidden rounded-3xl gradient-primary p-8 text-primary-foreground shadow-elegant">
+            <motion.div
+              role="button"
+              tabIndex={0}
+              aria-label="Editar Saldo e Investimento"
+              onClick={openEdit}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openEdit();
+                }
+              }}
+              whileHover={{ scale: 1.01, boxShadow: "0 20px 60px -20px rgba(0,0,0,0.35)" }}
+              whileTap={{ scale: 0.99 }}
+              transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+              className="group relative cursor-pointer overflow-hidden rounded-3xl gradient-primary p-8 text-primary-foreground shadow-elegant outline-none ring-0 focus-visible:ring-2 focus-visible:ring-white/70 hover:ring-1 hover:ring-white/40"
+            >
               <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
               <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
 
@@ -295,11 +310,6 @@ export default function Dashboard() {
                 <div>
                   <div className="flex items-center gap-2 text-xs uppercase tracking-[0.22em] opacity-90">
                     <Sparkles className="h-3.5 w-3.5" /> Saldo • Investimento Atual
-                    {aiMode && (
-                      <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold normal-case tracking-normal">
-                        <Brain className="h-3 w-3" /> IA
-                      </span>
-                    )}
                   </div>
                   <motion.div
                     key={total}
@@ -311,41 +321,6 @@ export default function Dashboard() {
                     <div className="text-5xl font-bold tracking-tight md:text-6xl">{brl(total)}</div>
                   </motion.div>
                   <div className="mt-2 text-sm opacity-90">Patrimônio Atual Total</div>
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <div className="flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
-                    <Brain className="h-3.5 w-3.5" />
-                    <span className="text-[11px] font-medium">Modo IA</span>
-                    <Switch
-                      checked={aiMode}
-                      onCheckedChange={toggleAI}
-                      className="data-[state=checked]:bg-white data-[state=unchecked]:bg-white/30"
-                    />
-                  </div>
-                  <div className="flex gap-1.5">
-                    {aiMode && (
-                      <button
-                        onClick={() => {
-                          setRendimento(recalcAI(investimento));
-                          toast.success("Rendimentos recalculados pela IA");
-                        }}
-                        title="Recalcular IA"
-                        className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition"
-                      >
-                        <RefreshCw className="h-4 w-4" />
-                      </button>
-                    )}
-                    <button
-                      onClick={openEdit}
-                      title="Editar valores"
-                      className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition"
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </button>
-                    <button title="Ver detalhes" className="rounded-full bg-white/15 p-2 backdrop-blur hover:bg-white/25 transition">
-                      <Eye className="h-4 w-4" />
-                    </button>
-                  </div>
                 </div>
               </div>
 
