@@ -498,12 +498,11 @@ export default function Dashboard() {
         </div>
 
         {/* SECONDARY CARDS */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { label: "Entradas do mês", value: 10250, delta: 8.2, icon: ArrowUpRight, up: true },
-            { label: "Saídas do mês", value: 6320, delta: -4.6, icon: TrendingDown, up: false },
-            { label: "Saldo disponível", value: 18432.4, delta: 12.1, icon: Wallet, up: true },
-            { label: "Reserva financeira", value: 24000, delta: 3.4, icon: PiggyBank, up: true },
+            { label: "Entradas do mês", value: 2700, delta: 8.2, icon: ArrowUpRight, up: true },
+            { label: "Saídas do mês", value: 230, delta: -4.6, icon: TrendingDown, up: false },
+            { label: "Saldo disponível", value: 22907.71, delta: 6.02, icon: Wallet, up: true },
           ].map((c, idx) => (
             <motion.div
               key={c.label}
