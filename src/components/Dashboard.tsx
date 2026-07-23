@@ -274,7 +274,7 @@ export default function Dashboard() {
             <div className="text-xs uppercase tracking-[0.2em] text-primary">Visão geral</div>
             <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
               <span className="block max-w-[80vw] truncate md:inline md:max-w-none">
-                {greeting}, <span className="text-gradient">{firstName}</span>
+                {greeting}, <span className="text-gradient">{userName}</span>
               </span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
