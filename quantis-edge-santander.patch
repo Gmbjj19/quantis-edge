@@ -1,0 +1,224 @@
+From beba026e75a3e28e593c488b24d10eff0515cb57 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 22:03:26 +0000
+Subject: [PATCH] =?UTF-8?q?Visual=20estilo=20app=20Santander=20e=20remo?=
+ =?UTF-8?q?=C3=A7=C3=A3o=20de=20refer=C3=AAncias=20=C3=A0=20Lovable?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ README.md                    | 23 --------------
+ src/components/Dashboard.tsx | 60 +++++++++++++++++++++++++++++++++++-
+ src/routes/__root.tsx        | 21 ++++++-------
+ src/styles.css               | 11 +++----
+ 4 files changed, 73 insertions(+), 42 deletions(-)
+
+diff --git a/README.md b/README.md
+index 726c06e..25cbd1a 100644
+--- a/README.md
++++ b/README.md
+@@ -521,26 +521,3 @@ Gerar:
+ O resultado deve transmitir:
+ 
+ “plataforma financeira inteligente de próxima geração”.
+-
+-This project was built with [Lovable](https://lovable.dev).
+-
+-**Live app**: https://quantis-edge.lovable.app
+-
+-## Build with Lovable
+-
+-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/09222297-4e7b-4092-a104-71f754f9c19e).
+-
+-- **Ship faster**: describe what you want to build and Lovable handles the code.
+-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+-
+-## Development
+-
+-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+-
+-```sh
+-git clone <this-repository-url>
+-cd <repository-name>
+-npm i
+-npm run dev
+-```
+diff --git a/src/components/Dashboard.tsx b/src/components/Dashboard.tsx
+index d585dde..58297df 100644
+--- a/src/components/Dashboard.tsx
++++ b/src/components/Dashboard.tsx
+@@ -189,6 +189,10 @@ export default function Dashboard() {
+   }, [aiMode, investimento]);
+ 
+   const total = patrimonio;
++  const saldoConta = 4318.52;
++  const limiteDisp = 8500;
++  const faturaAtual = 1286.4;
++  const limiteCartao = 15000;
+ 
+   const openEdit = () => {
+     setDraftPat(String(patrimonio));
+@@ -247,7 +251,7 @@ export default function Dashboard() {
+             </button>
+           </div>
+         </div>
+-        <div className="flex items-center gap-3 px-5 pb-6 pt-4">
++        <div className="flex items-center gap-3 px-5 pb-14 pt-4">
+           <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary-foreground text-base font-bold text-primary">{initials || "U"}</div>
+           <div className="min-w-0">
+             <div className="text-sm opacity-90">{greeting},</div>
+@@ -334,6 +338,25 @@ export default function Dashboard() {
+           </div>
+         </div>
+ 
++        {/* SALDO EM CONTA (estilo app Santander) */}
++        <motion.section
++          initial={{ opacity: 0, y: 10 }}
++          animate={{ opacity: 1, y: 0 }}
++          className="relative z-10 -mt-14 mb-5 rounded-2xl bg-card p-5 shadow-card md:hidden"
++        >
++          <div className="flex items-center justify-between text-sm text-muted-foreground">
++            <span>Conta corrente</span>
++            <button onClick={() => setHidden((h) => !h)} aria-label="Alternar saldo">
++              {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
++            </button>
++          </div>
++          <div className="mt-1 text-3xl font-bold tracking-tight">{money(saldoConta)}</div>
++          <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-sm">
++            <span className="text-muted-foreground">Limite disponível {money(limiteDisp)}</span>
++            <button className="font-semibold text-primary" onClick={() => toast("Extrato", { description: "Em breve" })}>Ver extrato</button>
++          </div>
++        </motion.section>
++
+         {/* AÇÕES RÁPIDAS (estilo app Santander) */}
+         <div className="-mx-4 mb-5 overflow-x-auto px-4 md:hidden [scrollbar-width:none]">
+           <div className="flex gap-3">
+@@ -355,6 +378,41 @@ export default function Dashboard() {
+           </div>
+         </div>
+ 
++
++        {/* CARTÕES + OFERTA (mobile) */}
++        <section className="mb-5 md:hidden">
++          <div className="mb-2 flex items-center justify-between px-1">
++            <h2 className="text-base font-bold">Meus cartões</h2>
++            <button className="text-sm font-semibold text-primary">Ver todos</button>
++          </div>
++          <div className="rounded-2xl bg-card p-4 shadow-card">
++            <div className="flex items-center gap-4">
++              <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-xl gradient-primary p-3 text-primary-foreground shadow-elegant">
++                <div className="text-[10px] font-semibold uppercase tracking-wider opacity-90">Black</div>
++                <div className="absolute bottom-3 left-3 font-mono text-[11px] tracking-widest">•••• 4821</div>
++              </div>
++              <div className="min-w-0 flex-1">
++                <div className="text-xs text-muted-foreground">Fatura atual</div>
++                <div className="text-lg font-bold">{money(faturaAtual)}</div>
++                <div className="text-xs text-muted-foreground">Vence dia 10</div>
++              </div>
++            </div>
++            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
++              <div className="h-full rounded-full bg-primary" style={{ width: `${Math.round((faturaAtual / limiteCartao) * 100)}%` }} />
++            </div>
++            <div className="mt-1 text-[11px] text-muted-foreground">Limite total {money(limiteCartao)}</div>
++          </div>
++
++          <div className="mt-4 flex items-center gap-4 overflow-hidden rounded-2xl gradient-primary p-5 text-primary-foreground shadow-elegant">
++            <div className="min-w-0 flex-1">
++              <div className="text-[11px] font-semibold uppercase tracking-wider opacity-90">Para você</div>
++              <div className="mt-1 text-base font-bold leading-snug">Seu dinheiro rendendo mais com CDB 110% do CDI</div>
++              <button className="mt-3 rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-primary" onClick={() => toast("Investir", { description: "Em breve" })}>Quero investir</button>
++            </div>
++            <LineIcon className="h-14 w-14 shrink-0 opacity-80" />
++          </div>
++        </section>
++
+         {/* HERO GRID */}
+         <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
+           {/* FLASHCARD */}
+diff --git a/src/routes/__root.tsx b/src/routes/__root.tsx
+index 3654d8f..21fb99d 100644
+--- a/src/routes/__root.tsx
++++ b/src/routes/__root.tsx
+@@ -72,19 +72,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+   head: () => ({
+     meta: [
+       { charSet: "utf-8" },
+-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+-      { title: "FinanceAdmin" },
+-      { name: "description", content: "Apenas um texte" },
+-      { name: "author", content: "Lovable" },
+-      { property: "og:title", content: "FinanceAdmin" },
+-      { property: "og:description", content: "Apenas um texte" },
++      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
++      { title: "Santander • Painel Financeiro" },
++      { name: "description", content: "Painel financeiro pessoal: saldo, investimentos, cartões e metas em um só lugar." },
++      { name: "theme-color", content: "#EC0000" },
++      { property: "og:title", content: "Santander • Painel Financeiro" },
++      { property: "og:description", content: "Painel financeiro pessoal: saldo, investimentos, cartões e metas em um só lugar." },
+       { property: "og:type", content: "website" },
+       { name: "twitter:card", content: "summary" },
+-      { name: "twitter:site", content: "@Lovable" },
+-      { name: "twitter:title", content: "FinanceAdmin" },
+-      { name: "twitter:description", content: "Apenas um texte" },
+-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/98d99345-fda2-4d71-830a-a29abb1ac494" },
+-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/98d99345-fda2-4d71-830a-a29abb1ac494" },
++      { name: "twitter:title", content: "Santander • Painel Financeiro" },
++      { name: "twitter:description", content: "Painel financeiro pessoal: saldo, investimentos, cartões e metas em um só lugar." },
+     ],
+     links: [
+       {
+@@ -101,7 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+ 
+ function RootShell({ children }: { children: React.ReactNode }) {
+   return (
+-    <html lang="en">
++    <html lang="pt-BR">
+       <head>
+         <HeadContent />
+       </head>
+diff --git a/src/styles.css b/src/styles.css
+index 62ace8d..9458dd2 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -51,7 +51,7 @@
+ :root {
+   --radius: 0.875rem;
+ 
+-  --background: oklch(0.985 0.002 286);
++  --background: oklch(0.962 0.002 286);
+   --foreground: oklch(0.18 0.01 286);
+ 
+   --card: oklch(1 0 0);
+@@ -61,7 +61,7 @@
+   --popover-foreground: oklch(0.18 0.01 286);
+ 
+   /* Santander red */
+-  --primary: oklch(0.592 0.235 27.5);
++  --primary: oklch(0.58 0.255 27.3);
+   --primary-foreground: oklch(0.99 0 0);
+   --primary-glow: oklch(0.68 0.22 27.5);
+ 
+@@ -97,15 +97,14 @@
+   --sidebar-ring: oklch(0.592 0.235 27.5);
+ 
+   /* Gradients & shadows */
+-  --gradient-primary: linear-gradient(135deg, oklch(0.55 0.24 27.5) 0%, oklch(0.7 0.22 30) 100%);
++  --gradient-primary: linear-gradient(160deg, #EC0000 0%, #CC0000 100%);
+   --gradient-dark: linear-gradient(135deg, oklch(0.16 0.01 286) 0%, oklch(0.22 0.01 286) 100%);
+   --gradient-glass: linear-gradient(135deg, oklch(1 0 0 / 0.7) 0%, oklch(1 0 0 / 0.4) 100%);
+-  --gradient-hero: radial-gradient(circle at 20% 0%, oklch(0.7 0.22 30 / 0.18), transparent 50%),
+-                   radial-gradient(circle at 80% 100%, oklch(0.5 0.24 27.5 / 0.15), transparent 50%);
++  --gradient-hero: none;
+ 
+   --shadow-elegant: 0 10px 30px -10px oklch(0.55 0.24 27.5 / 0.15);
+   --shadow-glow: 0 0 60px oklch(0.7 0.22 30 / 0.25);
+-  --shadow-card: 0 4px 24px -8px oklch(0.18 0.01 286 / 0.08);
++  --shadow-card: 0 2px 10px -2px oklch(0.2 0 0 / 0.10);
+   --shadow-soft: 0 1px 3px oklch(0.18 0.01 286 / 0.04), 0 4px 12px oklch(0.18 0.01 286 / 0.04);
+ 
+   --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+-- 
+2.43.0
+
