@@ -233,7 +233,9 @@ export default function Dashboard() {
       {/* MOBILE HEADER (estilo app Santander) */}
       <header className="gradient-primary text-primary-foreground md:hidden">
         <div className="flex items-center justify-between px-5 pt-5">
-          <button aria-label="Menu" className="grid h-10 w-10 place-items-center rounded-full bg-white/10"><Menu className="h-5 w-5" /></button>
+          <div className="flex min-w-0 items-center gap-2"><button aria-label="Menu" className="grid shrink-0 h-10 w-10 place-items-center rounded-full bg-white/10"><Menu className="h-5 w-5" /></button>
+            <div className="flex h-10 items-center rounded-full bg-card px-3 shadow-soft"><img src={logo} alt="Santander" className="h-6 w-auto" /></div>
+          </div>
           <div className="flex items-center gap-2">
             <button aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden((h) => !h)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
               {hidden ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
