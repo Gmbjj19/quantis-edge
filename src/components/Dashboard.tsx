@@ -17,6 +17,14 @@ import {
   Filter,
   Download,
   Eye,
+  EyeOff,
+  Home,
+  QrCode,
+  Barcode,
+  ArrowLeftRight,
+  Smartphone,
+  Menu,
+  LayoutGrid,
   ChevronRight,
   Pencil,
   Brain,
@@ -147,6 +155,8 @@ export default function Dashboard() {
   const [crescimento, setCrescimento] = useState<number>(6.02);
   const [aiMode, setAiMode] = useState<boolean>(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const money = (v: number) => (hidden ? "R$ ••••••" : brl(v));
   const [draftPat, setDraftPat] = useState<string>("22907.71");
   const [draftInv, setDraftInv] = useState<string>("2700");
   const [draftRend, setDraftRend] = useState<string>("1042.90");
@@ -220,7 +230,30 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background gradient-hero">
       {/* HEADER */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      {/* MOBILE HEADER (estilo app Santander) */}
+      <header className="gradient-primary text-primary-foreground md:hidden">
+        <div className="flex items-center justify-between px-5 pt-5">
+          <button aria-label="Menu" className="grid h-10 w-10 place-items-center rounded-full bg-white/10"><Menu className="h-5 w-5" /></button>
+          <div className="flex items-center gap-2">
+            <button aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden((h) => !h)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
+              {hidden ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+            </button>
+            <button aria-label="Notificações" className="relative grid h-10 w-10 place-items-center rounded-full bg-white/10">
+              <Bell className="h-5 w-5" />
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary-foreground" />
+            </button>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 px-5 pb-6 pt-4">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-primary-foreground text-base font-bold text-primary">{initials || "U"}</div>
+          <div className="min-w-0">
+            <div className="text-sm opacity-90">{greeting},</div>
+            <div className="truncate text-xl font-bold">{userName}</div>
+          </div>
+        </div>
+      </header>
+
+      <header className="sticky top-0 z-40 hidden border-b border-border/60 bg-background/80 backdrop-blur-xl md:block">
         <div className="mx-auto flex max-w-[1480px] items-center gap-6 px-6 py-3">
           <div className="flex items-center gap-3">
             <img src={logo} alt="Santander" className="h-8 w-auto" />
@@ -250,6 +283,9 @@ export default function Dashboard() {
               <Bell className="h-4 w-4" />
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
             </button>
+            <button aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden((h) => !h)} className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card hover:bg-accent transition-colors">
+              {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
             <button className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card hover:bg-accent transition-colors">
               <Settings className="h-4 w-4" />
             </button>
@@ -267,10 +303,10 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1480px] px-6 py-8">
+      <main className="mx-auto max-w-[1480px] px-4 pb-28 pt-5 sm:px-6 md:py-8">
         {/* TITLE */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <div className="mb-6 hidden flex-wrap items-end justify-between gap-4 md:mb-8 md:flex">
+          <div className="hidden md:block">
             <div className="text-xs uppercase tracking-[0.2em] text-primary">Visão geral</div>
             <h1 className="mt-1 text-3xl font-bold tracking-tight md:text-4xl">
               <span className="block max-w-[80vw] truncate md:inline md:max-w-none">
@@ -282,7 +318,7 @@ export default function Dashboard() {
             </p>
 
           </div>
-          <div className="flex gap-2">
+          <div className="hidden gap-2 md:flex">
             <button className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium hover:bg-accent">
               <Filter className="h-4 w-4" /> Filtrar
             </button>
@@ -295,8 +331,29 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {/* AÇÕES RÁPIDAS (estilo app Santander) */}
+        <div className="-mx-4 mb-5 overflow-x-auto px-4 md:hidden [scrollbar-width:none]">
+          <div className="flex gap-3">
+            {[
+              { label: "Pix", icon: QrCode },
+              { label: "Pagar", icon: Barcode },
+              { label: "Transferir", icon: ArrowLeftRight },
+              { label: "Recarga", icon: Smartphone },
+              { label: "Investir", icon: PiggyBank },
+              { label: "Cartões", icon: CreditCard },
+            ].map((a) => (
+              <button key={a.label} className="flex w-[72px] shrink-0 flex-col items-center gap-2" onClick={() => toast(a.label, { description: "Em breve" })}>
+                <span className="grid h-14 w-14 place-items-center rounded-2xl border border-border bg-card text-primary shadow-soft active:scale-95 transition-transform">
+                  <a.icon className="h-6 w-6" />
+                </span>
+                <span className="text-xs font-medium">{a.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* HERO GRID */}
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-4 md:gap-6 lg:grid-cols-3">
           {/* FLASHCARD */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -318,7 +375,7 @@ export default function Dashboard() {
               whileHover={{ scale: 1.01, boxShadow: "0 20px 60px -20px rgba(0,0,0,0.35)" }}
               whileTap={{ scale: 0.99 }}
               transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
-              className="group relative cursor-pointer overflow-hidden rounded-3xl gradient-primary p-8 text-primary-foreground shadow-elegant outline-none ring-0 focus-visible:ring-2 focus-visible:ring-white/70 hover:ring-1 hover:ring-white/40"
+              className="group relative cursor-pointer overflow-hidden rounded-3xl gradient-primary p-5 text-primary-foreground sm:p-8 shadow-elegant outline-none ring-0 focus-visible:ring-2 focus-visible:ring-white/70 hover:ring-1 hover:ring-white/40"
             >
               <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
               <div className="absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-black/20 blur-3xl" />
@@ -335,30 +392,30 @@ export default function Dashboard() {
                     transition={{ duration: 0.35 }}
                     className="mt-3 flex items-baseline gap-3"
                   >
-                    <div className="text-5xl font-bold tracking-tight md:text-6xl">{brl(total)}</div>
+                    <div className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">{money(total)}</div>
                   </motion.div>
                   <div className="mt-2 text-sm opacity-90">Patrimônio Atual Total</div>
                 </div>
               </div>
 
-              <div className="relative mt-8 grid grid-cols-3 gap-4">
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+              <div className="relative mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 sm:gap-4">
+                <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm sm:p-4 border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Total Investido Hoje</div>
-                  <div className="mt-1 text-xl font-semibold">{brl(investimento)}</div>
+                  <div className="mt-1 truncate text-base font-semibold sm:text-xl">{money(investimento)}</div>
                 </div>
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+                <div className="rounded-2xl bg-white/10 p-3 backdrop-blur-sm sm:p-4 border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Rendimento</div>
-                  <div className="mt-1 text-xl font-semibold">+{brl(rendimento)}</div>
+                  <div className="mt-1 truncate text-base font-semibold sm:text-xl">{hidden ? money(0) : `+${brl(rendimento)}`}</div>
                 </div>
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm border border-white/10">
+                <div className="col-span-2 rounded-2xl bg-white/10 p-3 backdrop-blur-sm sm:col-span-1 sm:p-4 border border-white/10">
                   <div className="text-[11px] uppercase tracking-wider opacity-80">Crescimento</div>
-                  <div className="mt-1 flex items-center gap-1 text-xl font-semibold">
+                  <div className="mt-1 flex items-center gap-1 text-base font-semibold sm:text-xl">
                     <TrendingUp className="h-4 w-4" /> +{crescimento.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%
                   </div>
                 </div>
               </div>
 
-              <div className="relative mt-6 h-24">
+              <div className="relative mt-5 h-16 sm:mt-6 sm:h-24">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={investmentSeries} margin={{ left: 0, right: 0, top: 0, bottom: 0 }}>
                     <defs>
@@ -448,7 +505,7 @@ export default function Dashboard() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="rounded-3xl border border-border bg-card p-6 shadow-card"
+            className="rounded-3xl border border-border bg-card p-5 shadow-card sm:p-6"
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -490,7 +547,7 @@ export default function Dashboard() {
         </div>
 
         {/* SECONDARY CARDS */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:mt-6 md:gap-4 lg:grid-cols-3">
           {[
             { label: "Entradas do mês", value: 2700, delta: 8.2, icon: ArrowUpRight, up: true },
             { label: "Saídas do mês", value: 230, delta: -4.6, icon: TrendingDown, up: false },
@@ -501,7 +558,7 @@ export default function Dashboard() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.05 * idx }}
-              className="group rounded-2xl border border-border bg-card p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elegant"
+              className="group min-w-0 rounded-2xl border border-border bg-card p-4 shadow-soft last:col-span-2 lg:last:col-span-1 sm:p-5 transition hover:-translate-y-0.5 hover:shadow-elegant"
             >
               <div className="flex items-center justify-between">
                 <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
@@ -511,7 +568,7 @@ export default function Dashboard() {
                   <c.icon className="h-4 w-4" />
                 </div>
               </div>
-              <div className="mt-3 text-2xl font-bold tracking-tight">{brl(c.value)}</div>
+              <div className="mt-3 truncate text-lg font-bold tracking-tight sm:text-2xl">{money(c.value)}</div>
               <div
                 className={`mt-1 inline-flex items-center gap-1 text-xs font-medium ${
                   c.up ? "text-success" : "text-primary"
@@ -721,6 +778,24 @@ export default function Dashboard() {
           </div>
         </footer>
       </main>
+
+      {/* BOTTOM NAV (mobile) */}
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="grid grid-cols-5">
+          {[
+            { label: "Início", icon: Home, active: true },
+            { label: "Investir", icon: LineIcon },
+            { label: "Pix", icon: QrCode },
+            { label: "Cartões", icon: CreditCard },
+            { label: "Mais", icon: LayoutGrid },
+          ].map((n) => (
+            <button key={n.label} className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${n.active ? "text-primary" : "text-muted-foreground"}`}>
+              <n.icon className="h-5 w-5" />
+              {n.label}
+            </button>
+          ))}
+        </div>
+      </nav>
     </div>
   );
 }
