@@ -61,6 +61,7 @@ import {
   YAxis,
 } from "recharts";
 import logo from "@/assets/santander-logo.png";
+import logoWhite from "@/assets/santander-logo-white.png";
 import { useEffect, useState } from "react";
 
 const brl = (v: number) =>
@@ -234,7 +235,7 @@ export default function Dashboard() {
       <header className="gradient-primary text-primary-foreground md:hidden">
         <div className="flex items-center justify-between px-5 pt-5">
           <div className="flex min-w-0 items-center gap-2"><button aria-label="Menu" className="grid shrink-0 h-10 w-10 place-items-center rounded-full bg-white/10"><Menu className="h-5 w-5" /></button>
-            <div className="flex h-10 items-center rounded-full bg-card px-3 shadow-soft"><img src={logo} alt="Santander" className="h-6 w-auto" /></div>
+            <img src={logoWhite} alt="Santander" className="h-7 w-auto drop-shadow-sm" />
           </div>
           <div className="flex items-center gap-2">
             <button aria-label={hidden ? "Mostrar valores" : "Ocultar valores"} onClick={() => setHidden((h) => !h)} className="grid h-10 w-10 place-items-center rounded-full bg-white/10">
